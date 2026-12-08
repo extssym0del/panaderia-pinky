@@ -1,0 +1,9 @@
+language: "es-ES"
+reviews:
+  profile: "chill"
+  instructions: "Revisa que el cambio cumpla lo pedido en la solicitud del cliente, que el HTML sea válido y que el sitio se vea bien en celular."
+  auto_review:
+    enabled: true
+    drafts: true
+chat:
+  auto_reply: true
