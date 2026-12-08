@@ -10,7 +10,7 @@ import urllib.request
 EXTENSIONES_PERMITIDAS = {".html", ".css", ".js", ".md", ".txt"}
 MODELO = (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest").strip()
 BASE_URL = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
-API_KEY = os.environ.get("GEMINI_API_KEY", "")
+API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 NUMERO = os.environ.get("ISSUE_NUMBER", "")
 TITULO = os.environ.get("ISSUE_TITLE", "")
