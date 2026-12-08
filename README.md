@@ -1,4 +1,4 @@
-# Panadería La Espiga
+# Panadería Pinky
 
 Sitio web de un cliente ficticio. Sirve para demostrar un flujo de trabajo profesional en el que el cliente pide cambios y un agente de IA los implementa.
 
