@@ -1,0 +1,63 @@
+name: Agente IA
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  agente:
+    if: github.event.label.name == 'agente-ia'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Ejecutar el agente
+        id: agente
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 .github/scripts/agente.py
+
+      - name: Abrir Pull Request
+        if: steps.agente.outputs.cambios == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          RAMA="agente-ia/solicitud-${ISSUE_NUMBER}-${GITHUB_RUN_ID}"
+          git config user.name "agente-ia"
+          git config user.email "agente-ia@users.noreply.github.com"
+          git checkout -b "$RAMA"
+          git add -A
+          git commit -m "Agente IA: atiende la solicitud #${ISSUE_NUMBER}"
+          git push origin "$RAMA"
+          gh pr create --base "$BASE" --head "$RAMA" \
+            --title "Agente IA: solicitud #${ISSUE_NUMBER}" \
+            --body-file /tmp/resumen.md
+          gh issue comment "$ISSUE_NUMBER" --body "El agente de IA abrió un Pull Request con el cambio. Falta la revisión de una persona."
+
+      - name: Avisar si no hubo cambios
+        if: steps.agente.outputs.cambios == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "El agente de IA no hizo cambios. $(cat /tmp/resumen_corto.txt)"
+
+      - name: Avisar si el agente falló
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "El agente de IA falló. Revisa la pestaña Actions del repositorio para ver el error."
